@@ -13,7 +13,7 @@ ClinsightAI turns a CSV of patient reviews into a ranked view of operational pro
 3. **Explore similarity.** Gemini embeddings and two-component PCA give a Plotly view of how reviews relate. Nearby points are prompts for inspection. A projected distance alone cannot validate a theme.
 4. **Investigate a review.** The triage tab proposes a department, a rating and a draft reply for human review.
 
-The financial panel explores how assumptions about retention and customer value affect an estimate. The output is a scenario. Actual losses and the effects of proposed changes would require independent evidence.
+The financial panel estimates revenue exposure under user-selected assumptions about retention and customer value. Changing those inputs shows how sensitive each estimate is to the assumptions.
 
 ## Run the prototype locally
 
