@@ -2,7 +2,7 @@
 
 **A Hackverse 2026 team project for exploring patterns in patient feedback.**
 
-A long wait can generate dozens of similar comments, while a rare scheduling problem might appear just once. ClinsightAI groups reviews into operational themes so a team can compare how often problems occur, how reviewers rate them and which examples deserve a closer look.
+ClinsightAI turns a CSV of patient reviews into a ranked view of operational problems. The dashboard shows which issues recur, how ratings vary by theme and which comments support each finding. A separate triage tool drafts a reply for an individual review.
 
 [Dashboard screenshot](Assets/Screenshot%202026-02-21%20060108.png) · [Application code](app.py) · [Dependencies](requirements.txt)
 
@@ -39,6 +39,6 @@ The directions to the new office were clear,4
 The scheduling team never returned my call,1
 ```
 
-## Evaluation scope
+## How to read the dashboard
 
-This is a hackathon prototype for operational analysis. The repository does not establish a validated routing accuracy or a service latency guarantee. A useful evaluation would compare routing suggestions against human labels and measure response times by batch size.
+The demo selects the first 50 cleaned reviews. Theme counts come from keyword matches against that sample. One review can mention several themes, so counts overlap. The rating distribution uses the uploaded scores, while department routing and suggested replies are model outputs.
