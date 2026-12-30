@@ -1,48 +1,44 @@
-# ClinsightAI - Healthcare Decision Intelligence
+# ClinsightAI
 
-## Problem Statement
-Multi-location healthcare groups generate thousands of patient reviews, but this unstructured text is incredibly noisy. Administrators struggle to distinguish between isolated complaints and systemic operational failures, making it impossible to accurately prioritize improvements or calculate the financial ROI of fixing them.
+**A Hackverse 2026 team project for exploring patterns in patient feedback.**
 
-## Why We Chose This Problem
-We chose this problem because the gap between "knowing a patient is unhappy" and "knowing exactly how to fix the hospital" is massive. We wanted to build a tool that doesn't just do basic sentiment analysis, but acts as an autonomous Chief Operations Officer (COO)—translating raw text into a prioritized, financially-backed business roadmap.
+A long wait can generate dozens of similar comments, while a rare scheduling problem might appear just once. ClinsightAI groups reviews into operational themes so a team can compare how often problems occur, how reviewers rate them and which examples deserve a closer look.
 
-## Solution Overview
-**ClinsightAI** is a real-time, AI-driven operational decision system. It ingests CSV datasets (or live text streams), dynamically maps semantic clusters, and outputs a board-ready dashboard. 
+[Dashboard screenshot](Assets/Screenshot%202026-02-21%20060108.png) · [Application code](app.py) · [Dependencies](requirements.txt)
 
-**Key Features:**
-1. **Action Priority Matrix:** Cross-references the frequency of an issue against its severity to prevent overreacting to loud, isolated complaints.
-2. **Financial Risk Simulator:** Calculates the exact "Revenue At Risk" (Lost LTV) caused by specific operational failures.
-3. **Live Triage Sandbox:** Intercepts incoming reviews in real-time, predicts ratings, routes to specific hospital departments, and auto-drafts resolution emails.
+## From reviews to decisions
 
-## Architecture Explanation
+1. **Prepare the input.** Pandas looks for text and rating columns in an uploaded CSV, using names and data types to handle different exports.
+2. **Identify themes.** Gemini 2.5 Flash returns structured suggestions using Pydantic schemas. The app combines them with statistics calculated from the uploaded records.
+3. **Explore similarity.** Gemini embeddings and two-component PCA give a Plotly view of how reviews relate. Nearby points are prompts for inspection. A projected distance alone cannot validate a theme.
+4. **Investigate a review.** The triage tab proposes a department, a rating and a draft reply for human review.
 
+The financial panel explores how assumptions about retention and customer value affect an estimate. The output is a scenario. Actual losses and the effects of proposed changes would require independent evidence.
 
-1. **Data Ingestion:** Bulletproof Pandas pipeline that dynamically maps textual and numerical columns via dtype inspection (handles missing headers).
-2. **Semantic Engine (Embeddings):** `gemini-embedding-001` maps review semantics into high-dimensional space, reduced via PCA for 2D visualization.
-3. **Reasoning Engine (LLM):** `gemini-2.5-flash` heavily utilizes **Structured Outputs (Pydantic)** to force the AI to return perfectly typed JSON matching our `ClinsightOutput` schema.
-4. **Frontend Interface:** Streamlit for interactive data binding and Plotly for reactive visualizations.
+## Run the prototype locally
 
-## Data Preprocessing Explanation
-Our system is built to be universal. Instead of hardcoding column names, our preprocessing engine uses keyword heuristics (e.g., looking for "feedback" or "review") and falls back to Pandas `select_dtypes` to automatically identify the target text and rating columns. Null values are dropped, and data is standardized for the Gemini API.
+```sh
+git clone https://github.com/AdwaiT-ctrl/Hackverse-2026.git
+cd Hackverse-2026
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+streamlit run app.py
+```
 
-## Modeling & AI Strategy
-* **LLM:** Google Gemini 2.5 Flash. Chosen for its massive context window, low latency, and native JSON structured output support.
-* **Embeddings:** Google Gemini Embeddings 001. Chosen to capture the nuanced semantics of healthcare complaints (e.g., recognizing that "doctor was late" and "waited 2 hours" belong to the same operational cluster).
-* **Prompt Engineering:** Strict system instructions with conditional logic (e.g., injecting a Markdown `mailto:` link if the predicted rating drops below 3 stars).
+The app sends text to external Gemini services and requires API access. Use synthetic examples and keep API keys out of source control. Model availability, quota and charges depend on your account.
 
-## Evaluation Metrics & Results
-* **Accuracy of Structured Extraction:** The system successfully maps 100% of reviews into 3-5 macro operational themes with zero JSON parsing errors.
-* **Latency:** End-to-end dashboard generation for 50 rows completes in under 8 seconds. Live triage executes in < 2 seconds.
-* **Adaptability:** Successfully tested on completely unseen Urgent Care datasets with 0 code changes.
+For a small input, save the following as `reviews.csv` and select it in the sidebar.
 
-## Business Impact & Actionability
-Instead of presenting a static "Sentiment Score," ClinsightAI provides a **Prioritized Action Roadmap** with calculated "Expected Rating Lifts." The integrated **Financial Risk Simulator** translates complaints into lost dollar amounts based on Patient LTV and calculated churn probabilities, allowing executives to easily justify budget for operational improvements.
+```csv
+review,rating
+The front desk helped me reschedule quickly,5
+My appointment started an hour late,2
+The reminder arrived after my visit,2
+The directions to the new office were clear,4
+The scheduling team never returned my call,1
+```
 
-## How to Run the Project
-1. Clone the repository: `git clone <repo-url>`
-2. Install dependencies: `pip install -r requirements.txt`
-3. Run the app: `streamlit run app.py`
-4. Upload `data/hospital.csv` into the sidebar and input your Gemini API key.
+## Evaluation scope
 
-## Compliance Statement
-No PHI (Protected Health Information) is included in our datasets. All data used is either publicly available (Kaggle) or synthetically generated. The AI models are used strictly for operational insights, not medical diagnosis.
+This is a hackathon prototype for operational analysis. The repository does not establish a validated routing accuracy or a service latency guarantee. A useful evaluation would compare routing suggestions against human labels and measure response times by batch size.
