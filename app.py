@@ -205,7 +205,7 @@ st.divider()
 
 with st.sidebar:
     st.header("⚙️ System Config")
-    api_key_input = st.text_input("Gemini API Key", type="password", value="**************************")
+    api_key_input = st.text_input("Gemini API Key", type="password").strip()
     uploaded_file = st.file_uploader("Upload Review Dataset (CSV)", type=["csv"])
     
     # We're building a cool global risk gauge for the sidebar to show the overall clinic health at a glance.
@@ -233,12 +233,12 @@ with st.sidebar:
             }
         ))
         fig_gauge.update_layout(height=250, margin=dict(l=10, r=10, t=40, b=10))
-        st.plotly_chart(fig_gauge, use_container_width=True)
+        st.plotly_chart(fig_gauge, width="stretch")
 
 if uploaded_file is not None and api_key_input:
     reviews_data, raw_df = load_and_prep_data(uploaded_file)
     
-    if st.button("🚀 Initialize AI Engine", type="primary", use_container_width=True):
+    if st.button("🚀 Initialize AI Engine", type="primary", width="stretch"):
         with st.spinner("Analyzing feedback, generating embeddings, and mapping semantic clusters..."):
             try:
                 # First, we ask the LLM to extract the themes and write the reports.
@@ -270,8 +270,8 @@ if uploaded_file is not None and api_key_input:
                 st.session_state['cluster_df'] = generate_embeddings_and_clusters(api_key_input, raw_df)
                 st.session_state['raw_df'] = raw_df
                 st.rerun()
-            except Exception as e:
-                st.error(f"Error: {e}")
+            except Exception:
+                st.error("Analysis failed. Check the input, model access and quota before retrying.")
 
     # Once the data is processed, we render the awesome dashboards.
     if 'ai_data' in st.session_state and 'cluster_df' in st.session_state:
@@ -302,12 +302,12 @@ if uploaded_file is not None and api_key_input:
                 fig_ratings = px.bar(rating_counts, x='Star Rating', y='Count', title="Distribution of Star Ratings",
                                      color='Star Rating', color_continuous_scale=['#EF553B', '#FFA15A', '#FECB52', '#00CC96', '#00CC96'])
                 fig_ratings.update_layout(xaxis=dict(tickmode='linear', tick0=1, dtick=1))
-                st.plotly_chart(fig_ratings, use_container_width=True)
+                st.plotly_chart(fig_ratings, width="stretch")
 
             with col_rate2:
                 df_themes = pd.DataFrame(data['theme_analysis'])
                 fig2 = px.pie(df_themes, values='frequency_percentage', names='theme', hole=0.4, title="Theme Frequency")
-                st.plotly_chart(fig2, use_container_width=True)
+                st.plotly_chart(fig2, width="stretch")
 
             st.divider()
 
@@ -320,7 +320,7 @@ if uploaded_file is not None and api_key_input:
             )
             fig_matrix.add_hline(y=0.5, line_dash="dot", line_color="gray", opacity=0.5)
             fig_matrix.add_vline(x=df_themes['frequency_percentage'].mean(), line_dash="dot", line_color="gray", opacity=0.5)
-            st.plotly_chart(fig_matrix, use_container_width=True)
+            st.plotly_chart(fig_matrix, width="stretch")
 
             st.header("Prioritized Action Roadmap")
             for action in data['improvement_roadmap']:
@@ -349,7 +349,7 @@ if uploaded_file is not None and api_key_input:
                 
                 fig_finance = px.bar(negative_themes, x='theme', y='Revenue At Risk ($)', text='Revenue At Risk ($)', color='Revenue At Risk ($)', color_continuous_scale='Reds')
                 fig_finance.update_traces(texttemplate='$%{text:,.0f}', textposition='outside')
-                st.plotly_chart(fig_finance, use_container_width=True)
+                st.plotly_chart(fig_finance, width="stretch")
             else:
                 st.success("Revenue risk is low.")
 
@@ -367,7 +367,7 @@ if uploaded_file is not None and api_key_input:
             fig_cluster = px.scatter(cluster_df, x="PCA_x", y="PCA_y", color="Sentiment",
                                      color_discrete_map={'Positive (4-5)': '#00CC96', 'Negative (1-3)': '#EF553B'},
                                      hover_data={"feedback": True, "rating": True, "PCA_x": False, "PCA_y": False})
-            st.plotly_chart(fig_cluster, use_container_width=True)
+            st.plotly_chart(fig_cluster, width="stretch")
 
         # --- TAB 5: NEW LIVE TRIAGE FEATURE ---
         # The mic-drop moment. Testing the AI on a live incoming review.
@@ -405,8 +405,10 @@ if uploaded_file is not None and api_key_input:
                         # Render it as markdown inside the blue info box
                         st.info(final_response)
 
-                    except Exception as e:
-                        st.error(f"Error during triage: {e}")
+                    except Exception:
+                        st.error("Triage failed. Check model access and quota before retrying.")
 
 elif uploaded_file is None:
-    st.info("Please upload a hospital review CSV file in the sidebar to begin.")
+    st.info("Upload a synthetic review CSV in the sidebar to begin.")
+else:
+    st.info("Enter a Gemini API key in the sidebar to enable analysis.")

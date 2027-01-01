@@ -19,20 +19,22 @@ The financial panel estimates revenue exposure under user-selected assumptions a
 
 ## Run the prototype locally
 
-Open the dashboard screenshot above to explore the interface without an API key. The original environment pins [google-genai 0.3.0](https://pypi.org/project/google-genai/0.3.0/), a release marked as yanked on PyPI. The commands below document the hackathon setup. Check the dependency versions and [Google’s model availability](https://ai.google.dev/gemini-api/docs/deprecations) before running a new analysis.
+The dashboard screenshot shows the interface without a key. The offline tests exercise the Streamlit workflow with synthetic reviews and fixed provider responses. No network requests or API keys are required for these tests after installation.
+
+From the root of this checkout, run the following commands with Python 3.11.
 
 ```sh
-git clone https://github.com/AdwaiT-ctrl/Hackverse-2026.git
-cd Hackverse-2026
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
+python -m pip check
+python -m unittest -v test_app
 streamlit run app.py
 ```
 
-The app sends text to external Gemini services and requires API access. Use synthetic examples and keep API keys out of source control. Model availability, quota and charges depend on your account.
+The app sends text to external Gemini services and requires API access. Use synthetic examples and keep API keys out of source control. Check [Google’s model availability and routing](https://ai.google.dev/gemini-api/docs/deprecations) before using live analysis. Quota and charges depend on your account.
 
-Save the example below as `reviews.csv`. In the sidebar, clear the preset asterisks in **Gemini API Key** and enter your own key. Upload the file under **Upload Review Dataset (CSV)** and select **Initialize AI Engine** to start the external requests. Use at least two rows with nonempty reviews and numeric ratings so the two-component projection can run.
+Save the example below as `reviews.csv`. In the sidebar, enter your own key in **Gemini API Key**. Upload the file under **Upload Review Dataset (CSV)** and select **Initialize AI Engine** to start the external requests. Use at least two rows with nonempty reviews and numeric ratings so the two-component projection can run.
 
 ```csv
 review,rating
